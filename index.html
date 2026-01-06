@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Promise Path — God’s Ten Promises (KJV)</title>
+  <style>
+    :root{
+      --bg:#0b0f17;
+      --card:#121a2a;
+      --text:#e9eefc;
+      --muted:#b7c2e6;
+      --accent:#7cf0c2;
+      --accent2:#7aa8ff;
+      --danger:#ff7a7a;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 20% 10%, rgba(122,168,255,.12), transparent 50%),
+                  radial-gradient(900px 500px at 80% 0%, rgba(124,240,194,.10), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+    }
+    .wrap{max-width:920px;margin:0 auto;padding:18px}
+    .top{padding:10px 6px 6px}
+    h1{margin:8px 0 6px;font-size:30px;letter-spacing:.2px}
+    h2{margin:0 0 10px}
+    .sub{margin:0;color:var(--muted);line-height:1.4}
+    .badge{
+      display:inline-block;
+      padding:7px 10px;
+      border-radius:999px;
+      background: rgba(124,240,194,.12);
+      border: 1px solid rgba(124,240,194,.25);
+      color:var(--text);
+      font-weight:600;
+      font-size:13px;
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:16px;
+      margin:14px 0;
+    }
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+    .btn{
+      appearance:none;border:0;cursor:pointer;
+      background: rgba(122,168,255,.18);
+      border:1px solid rgba(122,168,255,.35);
+      color:var(--text);
+      padding:10px 14px;
+      border-radius:12px;
+      font-weight:800;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      user-select:none;
+    }
+    .btn:hover{transform: translateY(-1px)}
+    .btn:active{transform: translateY(0px)}
+    .btn[disabled]{opacity:.55;cursor:not-allowed}
+    .btn.ghost{
+      background: rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.14);
+    }
+    .btn.small{padding:8px 10px;font-size:13px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    @media (max-width:640px){.grid{grid-template-columns:1fr}}
+
+    .level{
+      display:block;
+      text-decoration:none;
+      color:var(--text);
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.10);
+      padding:14px;
+      background: rgba(255,255,255,.03);
+      transition: transform .12s ease, border-color .12s ease;
+    }
+    .level:hover{transform: translateY(-2px);border-color: rgba(124,240,194,.35)}
+    .level.locked{opacity:.55;filter:saturate(.7);cursor:not-allowed}
+    .levelTop{display:flex;justify-content:space-between;align-items:center}
+    .levelNum{font-weight:900}
+    .levelTitle{margin-top:6px;font-weight:900;color:var(--accent)}
+    .levelHint{margin-top:4px;color:var(--muted);font-size:13px}
+    .levelFoot{margin-top:10px;color:rgba(233,238,252,.85);font-size:12px}
+
+    .pill{
+      padding:6px 10px;border-radius:999px;
+      background: rgba(124,240,194,.10);
+      border:1px solid rgba(124,240,194,.22);
+      font-size:12px;font-weight:800;
+      color: var(--text);
+      white-space:nowrap;
+    }
+
+    .hud{display:flex;gap:10px;flex-wrap:wrap}
+    .hudItem{
+      flex:1; min-width:140px;
+      background: rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:14px;
+      padding:10px 12px;
+    }
+    .hudLabel{font-size:12px;color:var(--muted)}
+    .hudValue{font-size:18px;font-weight:900;margin-top:2px}
+
+    .tiny{color:var(--muted);font-size:12.5px}
+
+    .hidden{display:none}
+
+    /* Verse flip */
+    .verseHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .flip{perspective:1200px}
+    .flipInner{
+      position:relative;
+      transform-style:preserve-3d;
+      transition: transform .5s ease;
+      min-height: 140px;
+    }
+    .flipInner.flipped{transform: rotateY(180deg)}
+    .flipFront,.flipBack{
+      backface-visibility:hidden;
+      background: rgba(255,255,255,.02);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:16px;
+      padding:14px;
+    }
+    .flipBack{position:absolute;inset:0;transform: rotateY(180deg)}
+    .mini{margin:0 0 8px;font-size:14px;color:var(--muted);letter-spacing:.2px}
+    .promiseTitle{margin:0;font-size:18px;font-weight:950}
+    .verseText{margin:0;font-size:16px;line-height:1.5}
+
+    /* Q/A */
+    .progressRow{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+    .bar{
+      flex:1;height:10px;border-radius:999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      overflow:hidden;
+    }
+    .barFill{height:100%;width:0%;background: rgba(124,240,194,.55)}
+
+    .question{margin:10px 0 12px;font-size:20px}
+    .choices{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:10px}
+    .choice{
+      text-align:left;
+      padding:12px 12px;
+      border-radius:14px;
+      background: rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.10);
+      cursor:pointer;
+      font-weight:850;
+    }
+    .choice:hover{border-color: rgba(122,168,255,.35)}
+    .choice.correct{
+      border-color: rgba(124,240,194,.65);
+      box-shadow: 0 0 0 3px rgba(124,240,194,.18);
+    }
+    .choice.wrong{
+      border-color: rgba(255,122,122,.65);
+      box-shadow: 0 0 0 3px rgba(255,122,122,.14);
+    }
+
+    .feedback{min-height:22px;font-weight:900;margin:6px 0 12px}
+    .feedback.good{color: var(--accent)}
+    .feedback.bad{color: var(--danger)}
+
+    .shake{animation: shake .38s ease;}
+    @keyframes shake{
+      0%,100%{transform:translateX(0)}
+      25%{transform:translateX(-6px)}
+      50%{transform:translateX(6px)}
+      75%{transform:translateX(-4px)}
+    }
+
+    /* Sparkles */
+    .sparkles{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+    .spark{
+      position:absolute;width:8px;height:8px;border-radius:2px;
+      background: rgba(124,240,194,.9);
+      animation: fall 900ms ease-out forwards;
+    }
+    @keyframes fall{
+      0%{transform: translateY(0) rotate(0deg); opacity:1}
+      100%{transform: translateY(120px) rotate(180deg); opacity:0}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="badge">✨ Promise Path</div>
+      <h1>God’s Ten Promises (KJV)</h1>
+      <p class="sub">Fun, simple Bible learning — one promise at a time.</p>
+    </header>
+
+    <!-- HOME SCREEN -->
+    <section id="homeScreen" class="card">
+      <h2>Start here</h2>
+      <p class="sub">Pick a promise level below. Get <b>80%</b> or higher to unlock the next promise.</p>
+      <div class="row" style="margin-top:12px;">
+        <button id="dailyBtn" class="btn ghost">Daily Promise</button>
+        <button id="timerBtn" class="btn ghost">Timer Mode</button>
+        <button id="resetBtn" class="btn ghost">Reset Progress</button>
+        <button id="soundBtn" class="btn ghost small">Sound: On</button>
+      </div>
+      <p class="tiny" style="margin-top:10px;">Tip: Your progress saves on this device.</p>
+    </section>
+
+    <section id="levelsCard" class="card">
+      <h2>Choose a Promise</h2>
+      <div id="levels" class="grid"></div>
+    </section>
+
+    <!-- GAME SCREEN -->
+    <section id="gameScreen" class="hidden">
+      <section class="hud">
+        <div class="hudItem">
+          <div class="hudLabel">Level</div>
+          <div id="hudLevel" class="hudValue">1/10</div>
+        </div>
+        <div class="hudItem">
+          <div class="hudLabel">Score</div>
+          <div id="hudScore" class="hudValue">0</div>
+        </div>
+        <div class="hudItem">
+          <div class="hudLabel">Streak</div>
+          <div id="hudStreak" class="hudValue">0</div>
+        </div>
+        <div class="hudItem">
+          <div class="hudLabel">Best Streak</div>
+          <div id="hudBestStreak" class="hudValue">0</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="verseHead">
+          <div class="pill" id="verseRef">Reference</div>
+          <div class="row" style="justify-content:flex-end">
+            <button id="toggleVerse" class="btn ghost small">Flip Verse</button>
+            <button id="quitBtn" class="btn ghost small">Home</button>
+          </div>
+        </div>
+
+        <div class="flip">
+          <div class="flipInner" id="flipInner">
+            <div class="flipFront">
+              <h2 class="mini">Promise</h2>
+              <p id="promiseTitle" class="promiseTitle"></p>
+              <p class="tiny">Tap “Flip Verse” to read the KJV verse.</p>
+            </div>
+            <div class="flipBack">
+              <h2 class="mini">KJV Verse</h2>
+              <p id="verseText" class="verseText"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="qaCard" class="card">
+        <div class="progressRow">
+          <div class="tiny" id="qCount">Question 1 of 5</div>
+          <div class="bar"><div id="barFill" class="barFill"></div></div>
+        </div>
+
+        <h2 id="question" class="question">Question</h2>
+        <div id="timerLine" class="tiny hidden">⏱️ Time left: 10s</div>
+
+        <div id="choices" class="choices"></div>
+        <div id="feedback" class="feedback" aria-live="polite"></div>
+
+        <div class="row">
+          <button id="nextBtn" class="btn" disabled>Next</button>
+        </div>
+      </section>
+
+      <section id="resultCard" class="card hidden">
+        <h2 id="resultTitle">Level Complete</h2>
+        <p id="resultText" class="sub"></p>
+        <div class="row" style="margin-top:12px;">
+          <button id="replayBtn" class="btn ghost">Replay</button>
+          <button id="continueBtn" class="btn">Continue</button>
+        </div>
+      </section>
+    </section>
+  </div>
+
+  <div id="sparkles" class="sparkles" aria-hidden="true"></div>
+
+  <script>
+    // -----------------------------
+    // PROMISE DATA (KJV) + QUESTIONS
+    // -----------------------------
+    const PROMISES = [
+      {
+        level: 1,
+        reference: "Philippians 4:19",
+        title: "God will supply all your needs",
+        verseKJV: "But my God shall supply all your need according to his riches in glory by Christ Jesus.",
+        questions: [
+          { q: "Fill in the blank: “But my God shall supply all your ____ …”", choices: ["dreams","need","wants","plans"], answer: 1 },
+          { q: "God supplies our need according to His…", choices: ["feelings","riches in glory by Christ Jesus","friends","past"], answer: 1 },
+          { q: "Which promise is this?", choices: ["Peace in trials","Forgiveness of sins","Provision for needs","Wisdom for decisions"], answer: 2 },
+          { q: "True or False: This verse says God supplies only spiritual needs, not practical ones.", choices: ["True","False"], answer: 1 },
+          { q: "Choose the correct reference for “my God shall supply all your need…”", choices: ["Philippians 4:19","John 3:16","James 1:5","Isaiah 41:10"], answer: 0 },
+        ]
+      },
+      {
+        level: 2,
+        reference: "Jeremiah 29:11",
+        title: "God has plans for hope and a future",
+        verseKJV: "For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.",
+        questions: [
+          { q: "Fill in the blank: “thoughts of ____ , and not of evil…”", choices: ["peace","success","wealth","strength"], answer: 0 },
+          { q: "What does God promise to give in Jeremiah 29:11?", choices: ["An expected end","A perfect life","No challenges","Endless riches"], answer: 0 },
+          { q: "Which promise is this?", choices: ["Hope and a future","Forgiveness","Eternal restoration","Wisdom"], answer: 0 },
+          { q: "True or False: Jeremiah 29:11 says God’s thoughts toward you are evil.", choices: ["True","False"], answer: 1 },
+          { q: "Pick the correct reference for “thoughts of peace, and not of evil…”", choices: ["Psalm 37:4","Jeremiah 29:11","Revelation 21:4","1 John 1:9"], answer: 1 },
+        ]
+      },
+      {
+        level: 3,
+        reference: "Isaiah 41:10",
+        title: "God is with you and will strengthen you",
+        verseKJV: "Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness.",
+        questions: [
+          { q: "Fill in the blank: “Fear thou not; for I am ____ thee.”", choices: ["against","with","behind","above"], answer: 1 },
+          { q: "Which is NOT listed in Isaiah 41:10?", choices: ["I will strengthen thee","I will help thee","I will uphold thee","I will forget thee"], answer: 3 },
+          { q: "Which promise is this?", choices: ["Provision","Presence and strength","Forgiveness","Eternal restoration"], answer: 1 },
+          { q: "True or False: God says “be dismayed” in this verse.", choices: ["True","False"], answer: 1 },
+          { q: "Choose the correct reference for “Fear thou not; for I am with thee…”", choices: ["Isaiah 41:10","Isaiah 43:2","Isaiah 40:31","Jeremiah 29:11"], answer: 0 },
+        ]
+      },
+      {
+        level: 4,
+        reference: "John 3:16",
+        title: "God’s promise of salvation",
+        verseKJV: "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.",
+        questions: [
+          { q: "Fill in the blank: “For God so loved the ____ …”", choices: ["church","world","rich","strong"], answer: 1 },
+          { q: "What does this verse say believers receive?", choices: ["Everlasting life","Perfect health","No problems","Fame"], answer: 0 },
+          { q: "Which promise is this?", choices: ["Wisdom","Forgiveness","Salvation and everlasting life","Provision"], answer: 2 },
+          { q: "True or False: John 3:16 says God gave His only begotten Son.", choices: ["True","False"], answer: 0 },
+          { q: "Pick the correct reference for “whosoever believeth in him…”", choices: ["John 3:16","1 John 1:9","Philippians 4:19","Revelation 21:4"], answer: 0 },
+        ]
+      },
+      {
+        level: 5,
+        reference: "1 John 1:9",
+        title: "God forgives and cleanses",
+        verseKJV: "If we confess our sins, he is faithful and just to forgive us our sins, and to cleanse us from all unrighteousness.",
+        questions: [
+          { q: "Fill in the blank: “If we confess our ____ …”", choices: ["fears","sins","plans","needs"], answer: 1 },
+          { q: "God is faithful and just to…", choices: ["ignore us","forgive and cleanse","punish always","leave us"], answer: 1 },
+          { q: "Which promise is this?", choices: ["Forgiveness","Hope and future","Strength","Provision"], answer: 0 },
+          { q: "True or False: The verse says God cleanses us from SOME unrighteousness.", choices: ["True","False"], answer: 1 },
+          { q: "Choose the correct reference for “cleanse us from all unrighteousness.”", choices: ["James 1:5","1 John 1:9","Psalm 37:4","Isaiah 43:2"], answer: 1 },
+        ]
+      },
+      {
+        level: 6,
+        reference: "Isaiah 43:2",
+        title: "God protects you through trials",
+        verseKJV: "When thou passest through the waters, I will be with thee; and through the rivers, they shall not overflow thee: when thou walkest through the fire, thou shalt not be burned; neither shall the flame kindle upon thee.",
+        questions: [
+          { q: "Fill in the blank: “When thou passest through the ____ , I will be with thee.”", choices: ["desert","waters","city","crowd"], answer: 1 },
+          { q: "True or False: This verse says you will never go through waters or fire.", choices: ["True","False"], answer: 1 },
+          { q: "Which promise is this?", choices: ["Protection in trials","Provision","Forgiveness","Wisdom"], answer: 0 },
+          { q: "What does the verse say will NOT happen?", choices: ["God is with you","You won’t be burned","Flame won’t kindle upon you","God will abandon you"], answer: 3 },
+          { q: "Choose the correct reference for “walkest through the fire…not be burned.”", choices: ["Isaiah 43:2","Isaiah 41:10","Isaiah 40:31","Revelation 21:4"], answer: 0 },
+        ]
+      },
+      {
+        level: 7,
+        reference: "Psalm 37:4",
+        title: "Delight in the Lord and He gives desires",
+        verseKJV: "Delight thyself also in the LORD; and he shall give thee the desires of thine heart.",
+        questions: [
+          { q: "Fill in the blank: “Delight thyself also in the ____ …”", choices: ["Lord","money","crowd","work"], answer: 0 },
+          { q: "What does God give in Psalm 37:4?", choices: ["The desires of thine heart","A perfect schedule","A trouble-free life","A new house instantly"], answer: 0 },
+          { q: "Which promise is this?", choices: ["Desires aligned with God","Forgiveness","Wisdom","Eternal restoration"], answer: 0 },
+          { q: "True or False: This verse says “Delight thyself also in the LORD.”", choices: ["True","False"], answer: 0 },
+          { q: "Pick the correct reference for “desires of thine heart.”", choices: ["Psalm 37:4","Philippians 4:19","Jeremiah 29:11","James 1:5"], answer: 0 },
+        ]
+      },
+      {
+        level: 8,
+        reference: "Isaiah 40:31",
+        title: "God renews your strength",
+        verseKJV: "But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.",
+        questions: [
+          { q: "Fill in the blank: “they that ____ upon the LORD shall renew their strength.”", choices: ["wait","run","cry","hide"], answer: 0 },
+          { q: "The verse says they shall mount up with wings as…", choices: ["lions","eagles","doves","horses"], answer: 1 },
+          { q: "Which promise is this?", choices: ["Renewed strength","Provision","Forgiveness","Hope and future"], answer: 0 },
+          { q: "True or False: The verse says they shall run and be weary.", choices: ["True","False"], answer: 1 },
+          { q: "Choose the correct reference for “walk, and not faint.”", choices: ["Isaiah 40:31","Isaiah 41:10","Isaiah 43:2","Revelation 21:4"], answer: 0 },
+        ]
+      },
+      {
+        level: 9,
+        reference: "James 1:5",
+        title: "God gives wisdom generously",
+        verseKJV: "If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him.",
+        questions: [
+          { q: "Fill in the blank: “If any of you lack ____ , let him ask of God…”", choices: ["strength","wisdom","money","friends"], answer: 1 },
+          { q: "God gives to all men…", choices: ["strictly","liberally","rarely","only if perfect"], answer: 1 },
+          { q: "Which promise is this?", choices: ["Wisdom","Forgiveness","Provision","Protection"], answer: 0 },
+          { q: "True or False: This verse says God “upbraideth not.”", choices: ["True","False"], answer: 0 },
+          { q: "Pick the correct reference for “and it shall be given him.”", choices: ["James 1:5","Psalm 37:4","John 3:16","1 John 1:9"], answer: 0 },
+        ]
+      },
+      {
+        level: 10,
+        reference: "Revelation 21:4",
+        title: "God promises eternal restoration",
+        verseKJV: "And God shall wipe away all tears from their eyes; and there shall be no more death, neither sorrow, nor crying, neither shall there be any more pain: for the former things are passed away.",
+        questions: [
+          { q: "Fill in the blank: “And God shall wipe away all ____ from their eyes…”", choices: ["fear","tears","doubt","questions"], answer: 1 },
+          { q: "According to this verse, there shall be no more…", choices: ["death","sorrow","pain","All of the above"], answer: 3 },
+          { q: "Which promise is this?", choices: ["Eternal restoration","Provision","Wisdom","Strength"], answer: 0 },
+          { q: "True or False: The verse says the former things are passed away.", choices: ["True","False"], answer: 0 },
+          { q: "Choose the correct reference for “no more death…nor crying…nor pain.”", choices: ["Revelation 21:4","Jeremiah 29:11","Philippians 4:19","Isaiah 43:2"], answer: 0 },
+        ]
+      },
+    ];
+
+    // -----------------------------
+    // PROGRESS + SETTINGS
+    // -----------------------------
+    const progressKey = 'promise_path_progress_onefile_v1';
+    const soundKey = 'promise_path_sound_v1';
+
+    function getProgress(){
+      try { return JSON.parse(localStorage.getItem(progressKey)) || { unlocked: 1, best: {} }; }
+      catch { return { unlocked: 1, best: {} }; }
+    }
+    function setProgress(p){ localStorage.setItem(progressKey, JSON.stringify(p)); }
+
+    let soundOn = (localStorage.getItem(soundKey) ?? 'on') === 'on';
+    function setSound(on){
+      soundOn = on;
+      localStorage.setItem(soundKey, soundOn ? 'on' : 'off');
+      soundBtn.textContent = `Sound: ${soundOn ? 'On' : 'Off'}`;
+    }
+
+    function beep(freq=880, ms=90){
+      if (!soundOn) return;
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type='sine';
+      o.frequency.value=freq;
+      g.gain.value=0.06;
+      o.connect(g); g.connect(ctx.destination);
+      o.start();
+      setTimeout(()=>{ o.stop(); ctx.close(); }, ms);
+    }
+
+    // -----------------------------
+    // UI ELEMENTS
+    // -----------------------------
+    const homeScreen = document.getElementById('homeScreen');
+    const levelsEl = document.getElementById('levels');
+    const levelsCard = document.getElementById('levelsCard');
+    const gameScreen = document.getElementById('gameScreen');
+
+    const dailyBtn = document.getElementById('dailyBtn');
+    const timerBtn = document.getElementById('timerBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const soundBtn = document.getElementById('soundBtn');
+
+    // Game UI
+    const hudLevelEl = document.getElementById('hudLevel');
+    const hudScoreEl = document.getElementById('hudScore');
+    const hudStreakEl = document.getElementById('hudStreak');
+    const hudBestStreakEl = document.getElementById('hudBestStreak');
+
+    const verseRefEl = document.getElementById('verseRef');
+    const promiseTitleEl = document.getElementById('promiseTitle');
+    const verseTextEl = document.getElementById('verseText');
+    const flipInner = document.getElementById('flipInner');
+    const toggleVerseBtn = document.getElementById('toggleVerse');
+    const quitBtn = document.getElementById('quitBtn');
+
+    const qaCard = document.getElementById('qaCard');
+    const qCountEl = document.getElementById('qCount');
+    const barFillEl = document.getElementById('barFill');
+    const questionEl = document.getElementById('question');
+    const timerLineEl = document.getElementById('timerLine');
+    const choicesEl = document.getElementById('choices');
+    const feedbackEl = document.getElementById('feedback');
+    const nextBtn = document.getElementById('nextBtn');
+
+    const resultCard = document.getElementById('resultCard');
+    const resultTitleEl = document.getElementById('resultTitle');
+    const resultTextEl = document.getElementById('resultText');
+    const replayBtn = document.getElementById('replayBtn');
+    const continueBtn = document.getElementById('continueBtn');
+
+    const sparkles = document.getElementById('sparkles');
+
+    // -----------------------------
+    // HOME RENDER
+    // -----------------------------
+    function renderHome(){
+      const prog = getProgress();
+      levelsEl.innerHTML = '';
+      PROMISES.forEach((pr, idx) => {
+        const level = idx + 1;
+        const locked = level > prog.unlocked;
+        const best = prog.best[level] ?? null;
+
+        const a = document.createElement('a');
+        a.href = '#';
+        a.className = `level ${locked ? 'locked' : ''}`;
+        a.innerHTML = `
+          <div class="levelTop">
+            <div class="levelNum">Promise ${level}</div>
+            <div class="pill">${locked ? 'Locked' : 'Play'}</div>
+          </div>
+          <div class="levelTitle">${pr.reference}</div>
+          <div class="levelHint">${pr.title}</div>
+          <div class="levelFoot">${best ? `Best: ${best}%` : `Best: —`}</div>
+        `;
+        if (!locked){
+          a.addEventListener('click', (e) => {
+            e.preventDefault();
+            startLevel(level, { timer:false, daily:false });
+          });
+        } else {
+          a.addEventListener('click', (e) => e.preventDefault());
+        }
+        levelsEl.appendChild(a);
+      });
+    }
+
+    // -----------------------------
+    // GAME LOGIC
+    // -----------------------------
+    let currentLevel = 1;
+    let currentPromise = null;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let qIndex = 0;
+    let lockedPick = false;
+
+    // Timer mode
+    let timerMode = false;
+    let timeLeft = 10;
+    let timerId = null;
+
+    function stopTimer(){
+      if (timerId) clearInterval(timerId);
+      timerId = null;
+      timerLineEl.classList.add('hidden');
+    }
+    function startTimer(){
+      if (!timerMode) return;
+      stopTimer();
+      timeLeft = 10;
+      timerLineEl.textContent = `⏱️ Time left: ${timeLeft}s`;
+      timerLineEl.classList.remove('hidden');
+      timerId = setInterval(() => {
+        timeLeft -= 1;
+        timerLineEl.textContent = `⏱️ Time left: ${timeLeft}s`;
+        if (timeLeft <= 0){
+          stopTimer();
+          // Force wrong answer
+          chooseAnswer(-999);
+        }
+      }, 1000);
+    }
+
+    function spawnSparkles(){
+      const count = 18;
+      const rect = document.body.getBoundingClientRect();
+      for (let i=0;i<count;i++){
+        const s = document.createElement('div');
+        s.className='spark';
+        s.style.left = (Math.random() * rect.width) + 'px';
+        s.style.top = (60 + Math.random() * 60) + 'px';
+        sparkles.appendChild(s);
+        setTimeout(()=>s.remove(), 950);
+      }
+    }
+
+    function badgeName(score, total, bestStreak){
+      const perfect = score === total;
+      if (perfect) return "🏆 Perfect Score";
+      if (bestStreak >= 5) return "🔥 Hot Streak (5+)";
+      if (bestStreak >= 3) return "✨ Steady Streak (3+)";
+      if (score / total >= 0.8) return "✅ Promise Keeper";
+      return "🌿 Keep Growing";
+    }
+
+    function showHome(){
+      stopTimer();
+      homeScreen.classList.remove('hidden');
+      levelsCard.classList.remove('hidden');
+      gameScreen.classList.add('hidden');
+      resultCard.classList.add('hidden');
+      qaCard.classList.remove('hidden');
+      feedbackEl.textContent = '';
+      setSound(soundOn);
+      renderHome();
+    }
+
+    function startLevel(level, opts){
+      const prog = getProgress();
+      if (level > prog.unlocked){
+        alert("That level is locked. Complete the earlier promises first.");
+        return;
+      }
+
+      currentLevel = level;
+      currentPromise = PROMISES.find(p => p.level === level);
+
+      // Apply modes
+      timerMode = !!opts.timer;
+
+      // Reset round
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      qIndex = 0;
+      lockedPick = false;
+
+      // Show game screen
+      homeScreen.classList.add('hidden');
+      levelsCard.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+      resultCard.classList.add('hidden');
+      qaCard.classList.remove('hidden');
+
+      // Verse card
+      flipInner.classList.remove('flipped');
+      verseRefEl.textContent = currentPromise.reference;
+      promiseTitleEl.textContent = currentPromise.title;
+      verseTextEl.textContent = currentPromise.verseKJV;
+
+      // HUD
+      hudLevelEl.textContent = `${currentLevel}/10`;
+      updateHud();
+
+      renderQuestion();
+    }
+
+    function updateHud(){
+      hudScoreEl.textContent = String(score);
+      hudStreakEl.textContent = String(streak);
+      hudBestStreakEl.textContent = String(bestStreak);
+    }
+
+    function renderQuestion(){
+      lockedPick = false;
+      nextBtn.disabled = true;
+      feedbackEl.textContent = '';
+      feedbackEl.className = 'feedback';
+      choicesEl.innerHTML = '';
+
+      const total = currentPromise.questions.length;
+      const qObj = currentPromise.questions[qIndex];
+
+      qCountEl.textContent = `Question ${qIndex + 1} of ${total}`;
+      barFillEl.style.width = `${Math.round((qIndex / total) * 100)}%`;
+
+      questionEl.textContent = qObj.q;
+
+      qObj.choices.forEach((choice, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice';
+        btn.textContent = choice;
+        btn.addEventListener('click', () => chooseAnswer(idx));
+        choicesEl.appendChild(btn);
+      });
+
+      startTimer();
+    }
+
+    function chooseAnswer(choiceIndex){
+      if (lockedPick) return;
+      lockedPick = true;
+      stopTimer();
+
+      const qObj = currentPromise.questions[qIndex];
+      const buttons = Array.from(document.querySelectorAll('.choice'));
+      const correct = choiceIndex === qObj.answer;
+
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === qObj.answer) b.classList.add('correct');
+        if (i === choiceIndex && !correct) b.classList.add('wrong');
+      });
+
+      if (correct){
+        score += 1;
+        streak += 1;
+        bestStreak = Math.max(bestStreak, streak);
+        feedbackEl.textContent = "✨ Correct — hold onto that promise!";
+        feedbackEl.classList.add('good');
+        spawnSparkles();
+        beep(880, 90);
+      } else {
+        streak = 0;
+        feedbackEl.textContent = "❗ Not this time — flip the verse and try again next question.";
+        feedbackEl.classList.add('bad');
+        qaCard.classList.add('shake');
+        setTimeout(()=>qaCard.classList.remove('shake'), 420);
+        beep(220, 110);
+      }
+
+      updateHud();
+      nextBtn.disabled = false;
+    }
+
+    function finishLevel(){
+      stopTimer();
+      const total = currentPromise.questions.length;
+      const percent = Math.round((score / total) * 100);
+      const badge = badgeName(score, total, bestStreak);
+
+      // Save best + unlock next if passed
+      const prog = getProgress();
+      const prevBest = prog.best[currentLevel] ?? 0;
+      if (percent > prevBest) prog.best[currentLevel] = percent;
+
+      const passed = percent >= 80;
+      if (passed && prog.unlocked === currentLevel && currentLevel < 10){
+        prog.unlocked = currentLevel + 1;
+      }
+      setProgress(prog);
+
+      qaCard.classList.add('hidden');
+      resultCard.classList.remove('hidden');
+
+      if (passed){
+        resultTitleEl.textContent = "✅ Promise Unlocked!";
+        resultTextEl.textContent = `Score: ${score}/${total} (${percent}%). Badge: ${badge}`;
+        continueBtn.disabled = false;
+      } else {
+        resultTitleEl.textContent = "🌿 Keep Practicing";
+        resultTextEl.textContent = `Score: ${score}/${total} (${percent}%). Badge: ${badge}. Get 80% to unlock the next promise.`;
+        continueBtn.disabled = true;
+      }
+      continueBtn.textContent = (currentLevel === 10) ? "Finish" : "Continue";
+      barFillEl.style.width = "100%";
+    }
+
+    // -----------------------------
+    // BUTTONS / EVENTS
+    // -----------------------------
+    toggleVerseBtn.addEventListener('click', () => flipInner.classList.toggle('flipped'));
+    quitBtn.addEventListener('click', showHome);
+
+    nextBtn.addEventListener('click', () => {
+      qIndex += 1;
+      if (qIndex >= currentPromise.questions.length){
+        finishLevel();
+      } else {
+        renderQuestion();
+      }
+    });
+
+    replayBtn.addEventListener('click', () => startLevel(currentLevel, { timer: timerMode, daily:false }));
+    continueBtn.addEventListener('click', () => {
+      if (currentLevel === 10){ showHome(); return; }
+      startLevel(currentLevel + 1, { timer:false, daily:false });
+    });
+
+    dailyBtn.addEventListener('click', () => {
+      const dayNum = Math.floor(Date.now() / (1000 * 60 * 60 * 24));
+      const level = (dayNum % 10) + 1;
+      startLevel(level, { timer:false, daily:true });
+    });
+
+    timerBtn.addEventListener('click', () => {
+      // start at the first unlocked promise in timer mode
+      const prog = getProgress();
+      startLevel(prog.unlocked, { timer:true, daily:false });
+    });
+
+    resetBtn.addEventListener('click', () => {
+      setProgress({ unlocked: 1, best: {} });
+      alert("Progress reset. You can start again from Promise 1.");
+      renderHome();
+    });
+
+    soundBtn.addEventListener('click', () => setSound(!soundOn));
+
+    // -----------------------------
+    // INIT
+    // -----------------------------
+    setSound(soundOn);
+    renderHome();
+  </script>
+</body>
+</html>
